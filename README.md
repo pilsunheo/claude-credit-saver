@@ -22,16 +22,19 @@ Measured on the same logs:
 |---|---|
 | auto-compact window at 200k (`autoCompactWindow`) | **-21%** of weighted usage (compaction overhead included; sessions ranged -9% to -29%) |
 | a fresh session per task (upper bound) | **-60%** |
+| trim always-loaded files (CLAUDE.md + memory index) | my CLAUDE.md went **39,169 -> 8,666 chars (-78%, lossless: rarely-used sections moved to on-demand .md files)**. Simulated: **-4% to -7% of total usage**, but **-25% to -30% of a fresh session's per-call cost** |
 | background-task notification wakeups | only 1.3% - not worth optimising |
 | headless `claude -p` runs | 17% overall; in one evening window **37%**, because a reboot fired every missed scheduled job at once |
 
-Output tokens - the thing most tips obsess over - were only 11%.
+Output tokens - the thing most tips obsess over - were only 11%. And a bloated CLAUDE.md was **not** the main culprit either: conversation growth was.
+Priority that the numbers support: **1) shorter/fresh sessions, 2) auto-compact window, 3) scheduled-run hardening, 4) trimming always-loaded files.**
 
 ## Use it
 
 ```bash
 python scripts/analyze.py --hours 24          # report + simulated savings on your logs
 python scripts/apply_settings.py              # dry run; add --apply to set autoCompactWindow (backup written)
+python scripts/audit_context_files.py        # sizes of CLAUDE.md / memory index, biggest sections, what trimming would save (read-only)
 python scripts/harden_scheduled_tasks.py      # Windows: list `claude -p` scheduled tasks; --apply = no boot catch-up + per-run budget cap
 ```
 

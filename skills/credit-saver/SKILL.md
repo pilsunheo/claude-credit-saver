@@ -22,6 +22,7 @@ It prints the share per token type, headless-run share, notification-wakeup shar
 | a session's average context > 300k, or last call > 400k | Tell the user: finish the current step, write a handoff file (goal, decisions, open tasks, file paths, IDs, failures), then `/clear` or start a new session and read the handoff. Do **not** keep working at 800k. |
 | conversation keeps growing between tasks | `python scripts/apply_settings.py --apply` (sets `autoCompactWindow` = 200000, backup written). Add a "Compact instructions" section to CLAUDE.md: what must survive (user decisions, open tasks, paths, IDs, failed attempts) and what can go (image descriptions, long logs). |
 | headless / scheduled runs > 15% of usage | `python scripts/harden_scheduled_tasks.py` (dry run) then `--apply`: turns off boot catch-up (a reboot otherwise fires every missed job at once) and adds `--max-budget-usd` per run. Reduce frequency of jobs that do not need to be daily. |
+| always-loaded files (CLAUDE.md + memory index) > ~10k tokens | `python scripts/audit_context_files.py`, then move rarely-used sections verbatim into separate .md files and leave a 2-line pointer ("read <file> when doing X") plus the few invariants that must never be forgotten. Lossless; saves ~25-30% of a fresh session's per-call cost. |
 | many calls woken by background-task notifications | Batch long jobs into one script chain so one completion notification arrives; never poll. |
 
 ## 3. Habits while working (cheap, high effect)
